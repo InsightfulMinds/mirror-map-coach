@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirror Map — AI Fluency Coach</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatHero {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                opacity: 0.5;
+                box-shadow: 0 0 8px rgba(184, 151, 106, 0.4);
+            }
+            50% {
+                opacity: 1;
+                box-shadow: 0 0 16px rgba(184, 151, 106, 0.6);
+            }
+        }
+
+        @keyframes subtleNodePulse {
+            0%, 100% {
+                box-shadow: 0 0 4px rgba(184, 151, 106, 0.3);
+                opacity: 0.6;
+            }
+            50% {
+                box-shadow: 0 0 12px rgba(184, 151, 106, 0.8);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #F5F0E8;
+            color: #2E2A26;
+            font-weight: 400;
+            line-height: 1.65;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* SVG Circuit Board Background */
+        svg.circuit-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        svg.circuit-bg path {
+            stroke: #C4A882;
+            opacity: 0.28;
+            fill: none;
+        }
+
+        svg.circuit-bg circle {
+            fill: #C4A882;
+            opacity: 0.28;
+            animation: subtleNodePulse 4s ease-in-out infinite;
+        }
+
+        /* Content wrapper */
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Fixed Navigation Bar */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(245, 240, 232, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 16px 20px;
+            animation: slideInDown 0.4s ease;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #2E2A26;
+        }
+
+        .nav-cta {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 6px;
+            background: #B8976A;
+            color: #F5F0E8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .nav-cta:hover {
+            background: rgba(184, 151, 106, 0.9);
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 140px 20px 80px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.8) 0%, rgba(184, 151, 106, 0.1) 40%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 24px;
+            color: #2E2A26;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #2E2A26 0%, #5B5550 50%, #B8976A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: floatHero 4s ease-in-out infinite;
+        }
+
+        .hero .subhead {
+            font-size: 20px;
+            color: #7A6E65;
+            font-weight: 400;
+            margin-bottom: 48px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 14px 32px;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #2E2A26;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 24px rgba(60, 40, 20, 0.08);
+        }
+
+        .button:hover {
+            border-color: #B8976A;
+            background: rgba(255, 255, 255, 0.7);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(60, 40, 20, 0.12);
+        }
+
+        .button.primary {
+            background: #B8976A;
+            border-color: #B8976A;
+            color: #F5F0E8;
+        }
+
+        .button.primary:hover {
+            background: rgba(184, 151, 106, 0.95);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(184, 151, 106, 0.25);
+        }
+
+        /* Section Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            margin: 60px 0;
+        }
+
+        .divider::before {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(60, 40, 20, 0.1);
+        }
+
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(60, 40, 20, 0.1);
+        }
+
+        .divider-node {
+            width: 8px;
+            height: 8px;
+            background: #B8976A;
+            border-radius: 50%;
+            margin: 0 16px;
+            flex-shrink: 0;
+            animation: subtleNodePulse 3s ease-in-out infinite;
+        }
+
+        /* Problem Section */
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            color: #2E2A26;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #7A6E65;
+            margin-bottom: 48px;
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease 0.1s both;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 24px rgba(60, 40, 20, 0.08);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .card:nth-child(1) {
+            animation-delay: 0.15s;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 0.45s;
+        }
+
+        .card:hover {
+            border-color: rgba(184, 151, 106, 0.4);
+            box-shadow: 0 12px 40px rgba(60, 40, 20, 0.15);
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            color: #2E2A26;
+        }
+
+        .card p {
+            font-size: 15px;
+            color: #7A6E65;
+            line-height: 1.65;
+        }
+
+        /* Solution Section */
+        .solution-section {
+            padding: 60px 0;
+        }
+
+        .solution-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 48px;
+            box-shadow: 0 4px 24px rgba(60, 40, 20, 0.08);
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .solution-card h2 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+            color: #2E2A26;
+            line-height: 1.3;
+        }
+
+        .solution-card p {
+            font-size: 16px;
+            color: #7A6E65;
+            line-height: 1.7;
+            max-width: 700px;
+        }
+
+        /* How It Works Section */
+        .how-it-works {
+            padding: 60px 0;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            position: relative;
+            margin-top: 48px;
+        }
+
+        .step {
+            position: relative;
+            padding: 0;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .step:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .step:nth-child(2) {
+            animation-delay: 0.35s;
+        }
+
+        .step:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #B8976A 0%, #D4B896 100%);
+            color: #F5F0E8;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(184, 151, 106, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .step:hover .step-number {
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: 0 8px 24px rgba(184, 151, 106, 0.35);
+        }
+
+        .step h3 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #2E2A26;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            font-size: 15px;
+            color: #7A6E65;
+            line-height: 1.65;
+        }
+
+        .step-connector {
+            position: absolute;
+            top: 20px;
+            left: 100%;
+            width: 100%;
+            height: 2px;
+            background: #B8976A;
+            opacity: 0.3;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .steps-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Anti-Examples Section */
+        .anti-examples {
+            padding: 60px 0;
+        }
+
+        .comparison-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-pair {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 24px rgba(60, 40, 20, 0.08);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .comparison-pair:nth-child(1) .comparison-card:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .comparison-pair:nth-child(1) .comparison-card:nth-child(2) {
+            animation-delay: 0.35s;
+        }
+
+        .comparison-pair:nth-child(2) .comparison-card:nth-child(1) {
+            animation-delay: 0.5s;
+        }
+
+        .comparison-pair:nth-child(2) .comparison-card:nth-child(2) {
+            animation-delay: 0.65s;
+        }
+
+        .comparison-card.generic {
+            opacity: 0.65;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .comparison-card.generic:hover {
+            opacity: 0.8;
+        }
+
+        .comparison-card.highlighted {
+            border-color: #B8976A;
+        }
+
+        .comparison-card:hover {
+            box-shadow: 0 8px 32px rgba(60, 40, 20, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .comparison-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #B8976A;
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        .comparison-card p {
+            font-size: 15px;
+            color: #7A6E65;
+            line-height: 1.65;
+        }
+
+        /* Coaching Exchange Section */
+        .coaching-exchange {
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .exchange-container {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 40px 48px;
+            box-shadow: 0 4px 24px rgba(60, 40, 20, 0.08);
+        }
+
+        .exchange-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        .exchange-item:nth-child(1) {
+            animation-delay: 0.3s;
+        }
+
+        .exchange-item:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        .exchange-item:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+
+        .exchange-item:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+
+        .exchange-item:nth-child(5) {
+            animation-delay: 0.7s;
+        }
+
+        .exchange-item:nth-child(6) {
+            animation-delay: 0.8s;
+        }
+
+        .exchange-label {
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding-left: 16px;
+        }
+
+        .exchange-user .exchange-label {
+            color: #7A6E65;
+        }
+
+        .exchange-coach .exchange-label {
+            color: #B8976A;
+        }
+
+        .exchange-message {
+            padding-left: 16px;
+            border-left: 2px solid;
+            margin-top: 6px;
+            color: #2E2A26;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .exchange-user .exchange-message {
+            border-color: rgba(184, 151, 106, 0.25);
+        }
+
+        .exchange-coach .exchange-message {
+            border-color: #B8976A;
+        }
+
+        .exchange-highlight {
+            padding: 16px 20px;
+            background: rgba(184, 151, 106, 0.1);
+            border-left: 3px solid #B8976A;
+            border-radius: 8px;
+            margin-top: 4px;
+            color: #7A6E65;
+            font-size: 14px;
+            font-style: italic;
+            animation: fadeInUp 0.6s ease 0.9s both;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 100px 20px 80px;
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-container {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            padding: 60px 40px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 8px 32px rgba(60, 40, 20, 0.1);
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .cta-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(184, 151, 106, 0.1) 0%, rgba(184, 151, 106, 0) 70%);
+            border-radius: 16px;
+            pointer-events: none;
+        }
+
+        .cta-container > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-heading {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #2E2A26;
+            letter-spacing: -0.02em;
+        }
+
+        .cta-subheading {
+            font-size: 16px;
+            color: #7A6E65;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .cta-subtext {
+            font-size: 15px;
+            color: #7A6E65;
+            margin-top: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 12px 20px;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .hero {
+                padding: 100px 20px 60px;
+            }
+
+            .hero h1 {
+                font-size: 40px;
+                background: linear-gradient(135deg, #2E2A26 0%, #5B5550 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .hero .subhead {
+                font-size: 16px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .button {
+                width: 100%;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .solution-card {
+                padding: 32px 24px;
+            }
+
+            .solution-card h2 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .step-connector {
+                display: none;
+            }
+
+            .exchange-container {
+                padding: 24px 20px;
+            }
+
+            .cta-container {
+                padding: 40px 24px;
+            }
+
+            .cta-heading {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SVG Circuit Board Background -->
+    <svg class="circuit-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Horizontal lines with nodes -->
+        <path d="M 0 150 L 400 150" stroke-width="2"/>
+        <circle cx="400" cy="150" r="3"/>
+        <path d="M 500 150 L 900 150" stroke-width="2"/>
+        <circle cx="900" cy="150" r="3"/>
+        <path d="M 1000 150 L 1400 150" stroke-width="2"/>
+        <circle cx="1400" cy="150" r="3"/>
+        <path d="M 1500 150 L 1920 150" stroke-width="2"/>
+
+        <!-- Vertical lines from first row -->
+        <path d="M 400 150 L 400 320" stroke-width="2"/>
+        <circle cx="400" cy="320" r="3"/>
+        <path d="M 900 150 L 900 280" stroke-width="2"/>
+        <circle cx="900" cy="280" r="3"/>
+        <path d="M 1400 150 L 1400 340" stroke-width="2"/>
+        <circle cx="1400" cy="340" r="3"/>
+
+        <!-- Second horizontal line -->
+        <path d="M 100 320 L 400 320" stroke-width="2"/>
+        <circle cx="100" cy="320" r="3"/>
+        <path d="M 500 320 L 800 320" stroke-width="2"/>
+        <circle cx="800" cy="320" r="3"/>
+        <path d="M 900 320 L 1200 320" stroke-width="2"/>
+        <circle cx="1200" cy="320" r="3"/>
+        <path d="M 1300 320 L 1600 320" stroke-width="2"/>
+        <circle cx="1600" cy="320" r="3"/>
+        <path d="M 1700 320 L 1920 320" stroke-width="2"/>
+
+        <!-- Vertical lines from second row -->
+        <path d="M 100 320 L 100 480" stroke-width="2"/>
+        <circle cx="100" cy="480" r="3"/>
+        <path d="M 800 320 L 800 460" stroke-width="2"/>
+        <circle cx="800" cy="460" r="3"/>
+        <path d="M 1200 320 L 1200 500" stroke-width="2"/>
+        <circle cx="1200" cy="500" r="3"/>
+        <path d="M 1600 320 L 1600 380" stroke-width="2"/>
+        <circle cx="1600" cy="380" r="3"/>
+
+        <!-- Third horizontal line -->
+        <path d="M 0 480 L 100 480" stroke-width="2"/>
+        <path d="M 200 480 L 500 480" stroke-width="2"/>
+        <circle cx="500" cy="480" r="3"/>
+        <path d="M 600 480 L 800 480" stroke-width="2"/>
+        <circle cx="800" cy="480" r="3"/>
+        <path d="M 900 480 L 1100 480" stroke-width="2"/>
+        <circle cx="1100" cy="480" r="3"/>
+        <path d="M 1200 480 L 1500 480" stroke-width="2"/>
+        <circle cx="1500" cy="480" r="3"/>
+        <path d="M 1600 480 L 1920 480" stroke-width="2"/>
+
+        <!-- Vertical lines from third row -->
+        <path d="M 500 480 L 500 640" stroke-width="2"/>
+        <circle cx="500" cy="640" r="3"/>
+        <path d="M 1100 480 L 1100 620" stroke-width="2"/>
+        <circle cx="1100" cy="620" r="3"/>
+        <path d="M 1500 480 L 1500 560" stroke-width="2"/>
+        <circle cx="1500" cy="560" r="3"/>
+
+        <!-- Fourth horizontal line -->
+        <path d="M 300 640 L 500 640" stroke-width="2"/>
+        <circle cx="300" cy="640" r="3"/>
+        <path d="M 600 640 L 900 640" stroke-width="2"/>
+        <circle cx="900" cy="640" r="3"/>
+        <path d="M 1000 640 L 1100 640" stroke-width="2"/>
+        <circle cx="1100" cy="640" r="3"/>
+        <path d="M 1200 640 L 1500 640" stroke-width="2"/>
+        <circle cx="1500" cy="640" r="3"/>
+        <path d="M 1600 640 L 1920 640" stroke-width="2"/>
+
+        <!-- Fifth horizontal line (lower section) -->
+        <path d="M 0 800 L 350 800" stroke-width="2"/>
+        <circle cx="350" cy="800" r="3"/>
+        <path d="M 450 800 L 750 800" stroke-width="2"/>
+        <circle cx="750" cy="800" r="3"/>
+        <path d="M 850 800 L 1150 800" stroke-width="2"/>
+        <circle cx="1150" cy="800" r="3"/>
+        <path d="M 1250 800 L 1600 800" stroke-width="2"/>
+        <circle cx="1600" cy="800" r="3"/>
+        <path d="M 1700 800 L 1920 800" stroke-width="2"/>
+
+        <!-- Vertical lines to fifth row -->
+        <path d="M 350 640 L 350 800" stroke-width="2"/>
+        <path d="M 750 640 L 750 800" stroke-width="2"/>
+        <path d="M 1150 640 L 1150 800" stroke-width="2"/>
+        <path d="M 1600 640 L 1600 800" stroke-width="2"/>
+
+        <!-- Diagonal connectors (architectural style) -->
+        <path d="M 300 640 L 450 800" stroke-width="2" stroke-dasharray="4,4"/>
+        <path d="M 1100 620 L 1150 800" stroke-width="2" stroke-dasharray="4,4"/>
+        <path d="M 900 640 L 750 800" stroke-width="2" stroke-dasharray="4,4"/>
+    </svg>
+
+    <!-- Navigation Bar -->
+    <div class="nav-bar">
+        <div class="nav-container">
+            <div class="nav-brand">Mirror Map</div>
+            <a href="../demo/index.html" class="nav-cta">Start Your Map</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>AI is here. Where are you?</h1>
+                <p class="subhead">Mirror Map shows you your exact position and charts the clearest path to AI fluency.</p>
+                <div class="button-group">
+                    <a href="../demo/index.html" class="button primary">Start Your Map</a>
+                    <a href="../ASSESSOR_GUIDE.md" class="button">Try Test Prompts</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-node"></div>
+        </div>
+
+        <!-- Problem Section -->
+        <section class="container">
+            <h2 class="section-title">The Problem</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Uncertainty</h3>
+                    <p>You know AI matters but you are not sure where you actually stand. Tutorials feel random. Progress feels invisible.</p>
+                </div>
+                <div class="card">
+                    <h3>Overwhelm</h3>
+                    <p>New tools every week. New workflows every month. The gap between what you should know and what you do know keeps growing.</p>
+                </div>
+                <div class="card">
+                    <h3>The Unknown</h3>
+                    <p>You have tried ChatGPT. Maybe Copilot. But you cannot tell if you are using 10% of what is possible or 90%.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-node"></div>
+        </div>
+
+        <!-- Solution Section -->
+        <section class="solution-section container">
+            <div class="solution-card">
+                <h2>Mirror Map does not teach AI. It shows you where you are.</h2>
+                <p>Most AI education starts with tools and tutorials. Mirror Map starts with you — your current usage, your specific gaps, your real constraints. The map comes first. The path follows.</p>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-node"></div>
+        </div>
+
+        <!-- How It Works Section -->
+        <section class="how-it-works container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Take the assessment</h3>
+                    <p>Five questions about how you actually use AI today. No right answers. No judgment.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>See your position</h3>
+                    <p>Mirror Map places you on the fluency spectrum: Just Starting, Experimenting, Integrating, or Fluent.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Get your path</h3>
+                    <p>Specific next actions based on where you are — not where someone thinks you should be.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-node"></div>
+        </div>
+
+        <!-- Coaching Exchange Section -->
+        <section class="container coaching-exchange" style="padding: 60px 0;">
+            <h2 class="section-title">What a Session Looks Like</h2>
+            <p class="section-subtitle">A real exchange. No scripts, no tool lists — just diagnosis matched to position.</p>
+            <div class="exchange-container">
+                <div class="exchange-item exchange-user">
+                    <span class="exchange-label">User</span>
+                    <div class="exchange-message">I have never really used AI. I know it is a big deal but I do not know where to start.</div>
+                </div>
+                <div class="exchange-item exchange-coach">
+                    <span class="exchange-label">Mirror Map</span>
+                    <div class="exchange-message">That is a position, not a problem. What is your current work — what do you spend most of your time doing?</div>
+                </div>
+                <div class="exchange-item exchange-user">
+                    <span class="exchange-label">User</span>
+                    <div class="exchange-message">I manage a small team. Lots of emails, reports, meeting prep. I tried ChatGPT once and did not know what to ask.</div>
+                </div>
+                <div class="exchange-item exchange-coach">
+                    <span class="exchange-label">Mirror Map</span>
+                    <div class="exchange-message">You are in the Just Starting position. The gap is not intelligence or motivation — it is that you do not have a concrete use case yet. You tried the tool without a task. The tool felt pointless because it was.</div>
+                </div>
+                <div class="exchange-item exchange-coach">
+                    <span class="exchange-label">Mirror Map</span>
+                    <div class="exchange-message">Pick one task you do every week that involves writing. Use AI for just that task, three times this week. Do not try to "learn AI." Learn one specific use.</div>
+                </div>
+                <div class="exchange-highlight">Fluency is not about knowing everything. It is about having one reliable use case, then adding the next.</div>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-node"></div>
+        </div>
+
+        <!-- Anti-Examples Section -->
+        <section class="anti-examples container">
+            <h2 class="section-title">What Makes Mirror Map Different</h2>
+            <div class="comparison-pair">
+                <div class="comparison-card generic">
+                    <h4>Generic AI Advice</h4>
+                    <p>Just start using ChatGPT for everything and you will figure it out.</p>
+                </div>
+                <div class="comparison-card highlighted">
+                    <h4>Mirror Map</h4>
+                    <p>Before tools, let us map your current position. What are you actually using AI for today? What still feels uncertain?</p>
+                </div>
+            </div>
+            <div class="comparison-pair">
+                <div class="comparison-card generic">
+                    <h4>AI Courses Say</h4>
+                    <p>Here are 47 prompting techniques you need to learn.</p>
+                </div>
+                <div class="comparison-card highlighted">
+                    <h4>Mirror Map Says</h4>
+                    <p>You do not need 47 techniques. You need the 3 that match where you are right now.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-node"></div>
+        </div>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="cta-container">
+                <h3 class="cta-heading">Ready to see where you stand</h3>
+                <p class="cta-subheading">Your AI fluency map is waiting. Take the five-question assessment to discover your position and path.</p>
+                <a href="../demo/index.html" class="button primary cta-button">Start Your Map</a>
+                <p class="cta-subtext">Five questions. Two minutes. No account required.</p>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

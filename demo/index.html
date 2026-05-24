@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirror Map — AI Fluency Assessment</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F5F0E8;
+      --card-bg: rgba(255, 255, 255, 0.5);
+      --card-border: rgba(255, 255, 255, 0.4);
+      --card-shadow: 0 4px 24px rgba(60, 40, 20, 0.08);
+      --text-primary: #2E2A26;
+      --text-secondary: #7A6E65;
+      --accent: #B8976A;
+      --input-bg: #F5F0E8;
+      --focus-ring: 1.5px solid #B8976A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* SVG circuit board background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23B8976A' stroke-width='0.5' opacity='0.06'%3E%3Cpath d='M10,10 L90,10 L90,90 L10,90 Z'/%3E%3Cpath d='M10,50 L90,50'/%3E%3Cpath d='M50,10 L50,90'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='90' cy='10' r='2'/%3E%3Ccircle cx='10' cy='90' r='2'/%3E%3Ccircle cx='90' cy='90' r='2'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    .back-link {
+      font-size: 0.9rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+      transform: translateX(2px);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 2.2rem;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .intro {
+      margin: 0 0 40px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .progress-container {
+      margin-bottom: 32px;
+    }
+
+    .progress-bar-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(184, 151, 106, 0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .progress-counter {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      min-width: 45px;
+      text-align: right;
+    }
+
+    .progress-nodes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .progress-nodes::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      height: 1px;
+      background: transparent;
+      border-bottom: 2px dotted var(--accent);
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .progress-node {
+      position: relative;
+      z-index: 1;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .progress-node.completed {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .progress-node.current {
+      background: var(--accent);
+      width: 14px;
+      height: 14px;
+      box-shadow: 0 0 0 4px rgba(184, 151, 106, 0.2);
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+      padding: 32px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0 0 24px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex: 1;
+    }
+
+    .option {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      border: 2px solid rgba(184, 151, 106, 0.2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .option:hover {
+      background: rgba(255, 255, 255, 0.5);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(184, 151, 106, 0.12);
+    }
+
+    .option:hover::before {
+      left: 100%;
+    }
+
+    .option input {
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option input:checked {
+      transform: scale(1.1);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: rgba(184, 151, 106, 0.08);
+      box-shadow: inset 0 0 0 1px var(--accent), 0 2px 8px rgba(184, 151, 106, 0.1);
+    }
+
+    .option-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .option-label {
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .option-description {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+      animation: slideUp 0.5s ease-out 0.1s backwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-family: 'Inter', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    button:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #a0844f;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(184, 151, 106, 0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(184, 151, 106, 0.08);
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .achievement-badge {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(184, 151, 106, 0.08));
+      border: 1.5px solid rgba(184, 151, 106, 0.3);
+      backdrop-filter: blur(14px);
+      animation: slideIn 0.5s ease-out 0.1s backwards;
+    }
+
+    .achievement-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .achievement-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .achievement-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .achievement-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .result-profile {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .profile-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(184, 151, 106, 0.15);
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .profile-section:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .profile-section:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    .profile-section:nth-child(4) {
+      animation-delay: 0.25s;
+    }
+
+    .profile-section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .profile-section-text {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .profile-section code {
+      background: rgba(184, 151, 106, 0.12);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .copy-button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      animation: slideUp 0.5s ease-out 0.3s backwards;
+    }
+
+    .copy-button:hover:not(.copied) {
+      background: #a0844f;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(184, 151, 106, 0.3);
+    }
+
+    .copy-button.copied {
+      background: #7A6E65;
+    }
+
+    .copy-button.copied::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      left: 16px;
+    }
+
+    .copy-button.copied span {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .fluency-map {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 32px;
+      padding: 28px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(184, 151, 106, 0.06), rgba(255, 255, 255, 0.2));
+      border: 1px solid rgba(184, 151, 106, 0.15);
+      backdrop-filter: blur(14px);
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .fluency-map-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .fluency-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 80px;
+      gap: 0;
+    }
+
+    .fluency-track::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 40px;
+      right: 40px;
+      height: 2px;
+      background: linear-gradient(90deg,
+        rgba(184, 151, 106, 0.2) 0%,
+        rgba(184, 151, 106, 0.4) 50%,
+        rgba(184, 151, 106, 0.2) 100%);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .fluency-position {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fluency-node {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid rgba(122, 110, 101, 0.4);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 600;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fluency-position.active .fluency-node {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      font-size: 0.85rem;
+      box-shadow: 0 0 0 6px rgba(184, 151, 106, 0.15),
+                  0 0 20px rgba(184, 151, 106, 0.3);
+      animation: nodePulse 2.5s ease-in-out infinite;
+    }
+
+    .fluency-position:not(.active) .fluency-node {
+      opacity: 0.6;
+    }
+
+    @keyframes nodePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 6px rgba(184, 151, 106, 0.15),
+                    0 0 20px rgba(184, 151, 106, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(184, 151, 106, 0.1),
+                    0 0 24px rgba(184, 151, 106, 0.4);
+      }
+    }
+
+    .fluency-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      max-width: 70px;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fluency-position.active .fluency-label {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 24px 16px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .card {
+        padding: 24px;
+        min-height: auto;
+      }
+
+      .question-text {
+        font-size: 1.15rem;
+      }
+
+      button {
+        font-size: 0.9rem;
+        padding: 10px 14px;
+      }
+
+      .achievement-badge {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+
+      .progress-bar-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .progress-counter {
+        text-align: center;
+        min-width: auto;
+      }
+
+      .fluency-map {
+        padding: 20px;
+        gap: 20px;
+      }
+
+      .fluency-track {
+        height: 100px;
+      }
+
+      .fluency-position {
+        gap: 6px;
+      }
+
+      .fluency-node {
+        width: 24px;
+        height: 24px;
+        font-size: 0.6rem;
+      }
+
+      .fluency-position.active .fluency-node {
+        width: 40px;
+        height: 40px;
+        font-size: 0.75rem;
+      }
+
+      .fluency-label {
+        font-size: 0.65rem;
+        max-width: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <div class="brand">
+        <div class="icon"></div>
+        <span>Mirror Map</span>
+      </div>
+      <a href="../landing/index.html" class="back-link">Back to Mirror Map</a>
+    </div>
+
+    <h1>Where are you with AI? Let us get specific.</h1>
+    <p class="intro">Five questions to understand your current fluency and where to start.</p>
+
+    <div class="progress-container">
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-counter"><span id="progress-text">1/5</span></div>
+      </div>
+      <div class="progress-nodes" id="progress-nodes"></div>
+    </div>
+
+    <div class="card" id="assessment-card">
+      <p class="eyebrow" id="question-counter"></p>
+      <p class="question-text" id="question-text"></p>
+      <form class="options" id="options-form"></form>
+      <div class="controls">
+        <button class="btn-secondary" id="btn-back" type="button">Back</button>
+        <button class="btn-primary" id="btn-next" type="button">Next</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="result-card">
+      <div id="result-content"></div>
+      <a href="../landing/index.html" class="back-link" style="text-align: center; margin-top: 20px;">Back to Mirror Map</a>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        title: "How do you currently use AI tools?",
+        options: [
+          { text: "I have not really used them yet", score: 0 },
+          { text: "I have tried ChatGPT or similar a few times", score: 1 },
+          { text: "I use AI tools regularly for specific tasks", score: 2 },
+          { text: "AI is integrated into most of my daily workflows", score: 3 }
+        ]
+      },
+      {
+        title: "When you think about AI, what is the dominant feeling?",
+        options: [
+          { text: "I do not know where to start", score: 0 },
+          { text: "I see potential but I am not sure how to capture it", score: 1 },
+          { text: "I know what I want to do but hit walls on execution", score: 2 },
+          { text: "I am mostly focused on optimization and edge cases", score: 3 }
+        ]
+      },
+      {
+        title: "What is your primary AI fluency goal?",
+        options: [
+          { text: "Understand what AI can actually do for me", score: 0 },
+          { text: "Build reliable workflows that save real time", score: 1 },
+          { text: "Integrate AI deeply into my role or business", score: 2 },
+          { text: "Push toward autonomous systems and advanced use", score: 3 }
+        ]
+      },
+      {
+        title: "How much time can you invest in building AI fluency?",
+        options: [
+          { text: "A few minutes per week when I remember", score: 0 },
+          { text: "30 minutes per week, consistently", score: 1 },
+          { text: "A few hours per week, with specific goals", score: 2 },
+          { text: "This is a priority — I will make the time", score: 3 }
+        ]
+      },
+      {
+        title: "What would success look like in 90 days?",
+        options: [
+          { text: "Feel less lost about what AI means for me", score: 0 },
+          { text: "Have 2-3 reliable AI workflows I use every week", score: 1 },
+          { text: "AI handles a meaningful chunk of my repetitive work", score: 2 },
+          { text: "I am building or managing AI-powered systems", score: 3 }
+        ]
+      }
+    ];
+
+    const profiles = {
+      starting: {
+        name: "Just Starting",
+        icon: "◆",
+        scoreRange: [0, 3],
+        position: "You are at the beginning. That is not a problem — it is a position.",
+        meaning: "You have not yet built habits around AI tools. Most of what you hear about AI feels abstract or disconnected from your actual work.",
+        steps: "Pick one task you do every week. Try using ChatGPT or Claude for just that task, three times. Do not try to learn 'AI' — learn one specific use.",
+        file: "icm/identity.md"
+      },
+      experimenting: {
+        name: "Experimenting",
+        icon: "◇",
+        scoreRange: [4, 7],
+        position: "You have tried things. You have not yet built repeatable workflows.",
+        meaning: "You see the potential. You have had moments where AI helped. But it is not consistent — sometimes it works, sometimes it does not, and you are not sure why.",
+        steps: "Document your three best AI interactions. What made them work? Mirror Map will help you extract the pattern so you can repeat it reliably.",
+        file: "icm/design-principles.md"
+      },
+      integrating: {
+        name: "Integrating",
+        icon: "◈",
+        scoreRange: [8, 11],
+        position: "You are using AI. The question is whether your usage matches your potential.",
+        meaning: "You have workflows. You have preferences. But there are gaps you sense but cannot name — areas where you know you are leaving capability on the table.",
+        steps: "Map every AI touchpoint in your week. Mirror Map will identify the three highest-leverage gaps between current usage and available capability.",
+        file: "icm/os-design-protocol.md"
+      },
+      fluent: {
+        name: "Fluent",
+        icon: "◆◆",
+        scoreRange: [12, 15],
+        position: "You are not here to learn basics. You are here to see blind spots.",
+        meaning: "Your AI usage is mature. The risk is not ignorance — it is assumption. You have patterns that work, but those patterns may be limiting what you attempt.",
+        steps: "Mirror Map's value for you is the mirror, not the map. Let it challenge your assumptions about what 'good enough' AI usage looks like.",
+        file: "icm/weekly-review.md"
+      }
+    };
+
+    let currentQuestion = 0;
+    let answers = [];
+
+    function initializeProgress() {
+      const container = document.getElementById('progress-nodes');
+      container.innerHTML = questions.map((_, i) =>
+        `<div class="progress-node ${i === 0 ? 'current' : ''}"></div>`
+      ).join('');
+    }
+
+    function updateProgress() {
+      const nodes = document.querySelectorAll('.progress-node');
+      nodes.forEach((node, i) => {
+        node.classList.remove('completed', 'current');
+        if (i < currentQuestion) {
+          node.classList.add('completed');
+        } else if (i === currentQuestion) {
+          node.classList.add('current');
+        }
+      });
+
+      const progressPercentage = ((currentQuestion + 1) / questions.length) * 100;
+      document.getElementById('progress-fill').style.width = progressPercentage + '%';
+      document.getElementById('progress-text').textContent = `${currentQuestion + 1}/${questions.length}`;
+    }
+
+    function renderQuestion() {
+      const question = questions[currentQuestion];
+      document.getElementById('question-counter').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      document.getElementById('question-text').textContent = question.title;
+
+      const form = document.getElementById('options-form');
+      form.innerHTML = question.options.map((option, idx) => `
+        <label class="option ${answers[currentQuestion] === idx ? 'selected' : ''}">
+          <input type="radio" name="answer" value="${idx}" ${answers[currentQuestion] === idx ? 'checked' : ''}>
+          <span class="option-text">
+            <span class="option-label">${escapeHtml(option.text)}</span>
+          </span>
+        </label>
+      `).join('');
+
+      const options = form.querySelectorAll('.option');
+      options.forEach(option => {
+        option.addEventListener('change', (e) => {
+          options.forEach(o => o.classList.remove('selected'));
+          e.currentTarget.closest('.option').classList.add('selected');
+        });
+      });
+
+      const backBtn = document.getElementById('btn-back');
+      const nextBtn = document.getElementById('btn-next');
+      backBtn.disabled = currentQuestion === 0;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Show Results' : 'Next';
+
+      updateProgress();
+    }
+
+    function getProfile(totalScore) {
+      for (const [key, profile] of Object.entries(profiles)) {
+        if (totalScore >= profile.scoreRange[0] && totalScore <= profile.scoreRange[1]) {
+          return { key, ...profile };
+        }
+      }
+      return { key: 'starting', ...profiles.starting };
+    }
+
+    function createFluencyMap(currentProfileKey) {
+      const profileOrder = ['starting', 'experimenting', 'integrating', 'fluent'];
+      const profileNames = ['Just Starting', 'Experimenting', 'Integrating', 'Fluent'];
+      const profileNumbers = ['1', '2', '3', '4'];
+
+      const positionsHtml = profileOrder.map((key, idx) => {
+        const isActive = key === currentProfileKey;
+        return `
+          <div class="fluency-position ${isActive ? 'active' : ''}">
+            <div class="fluency-node">${profileNumbers[idx]}</div>
+            <div class="fluency-label">${profileNames[idx]}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="fluency-map">
+          <p class="fluency-map-label">Your Fluency Position</p>
+          <div class="fluency-track">
+            ${positionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      let score = 0;
+      answers.forEach((answerIdx, questionIdx) => {
+        score += questions[questionIdx].options[answerIdx].score;
+      });
+
+      const profile = getProfile(score);
+
+      const resultContent = document.getElementById('result-content');
+
+      // Create fluency map
+      const fluencyMapHtml = createFluencyMap(profile.key);
+
+      resultContent.innerHTML = `
+        ${fluencyMapHtml}
+
+        <div class="achievement-badge">
+          <div class="achievement-icon">${profile.icon}</div>
+          <div class="achievement-text">
+            <p class="achievement-label">Your Assessment Result</p>
+            <p class="achievement-title">${escapeHtml(profile.name)}</p>
+          </div>
+        </div>
+
+        <div class="result-profile">
+          <div class="profile-section">
+            <p class="profile-section-label">Position</p>
+            <p class="profile-section-text">${escapeHtml(profile.position)}</p>
+          </div>
+
+          <div class="profile-section">
+            <p class="profile-section-label">What This Means</p>
+            <p class="profile-section-text">${escapeHtml(profile.meaning)}</p>
+          </div>
+
+          <div class="profile-section">
+            <p class="profile-section-label">Next Steps</p>
+            <p class="profile-section-text">${escapeHtml(profile.steps)}</p>
+          </div>
+
+          <div class="profile-section">
+            <p class="profile-section-label">Start Here</p>
+            <p class="profile-section-text"><code>${escapeHtml(profile.file)}</code></p>
+          </div>
+        </div>
+
+        <button class="copy-button" id="copy-btn"><span>Copy Session Prompt</span></button>
+      `;
+
+      const copyBtn = document.getElementById('copy-btn');
+      copyBtn.addEventListener('click', () => {
+        const prompt = `I want to start a Mirror Map AI fluency session. My assessment result: ${profile.name}. Load the recommended file and begin.`;
+        copyToClipboard(prompt).then(() => {
+          copyBtn.classList.add('copied');
+          copyBtn.querySelector('span').textContent = 'Copied';
+          setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            copyBtn.querySelector('span').textContent = 'Copy Session Prompt';
+          }, 2000);
+        });
+      });
+
+      document.getElementById('assessment-card').classList.add('hidden');
+      document.getElementById('result-card').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return Promise.resolve();
+    }
+
+    document.getElementById('btn-back').addEventListener('click', () => {
+      if (currentQuestion > 0) {
+        currentQuestion -= 1;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const selected = document.querySelector('input[name="answer"]:checked');
+      if (!selected) return;
+
+      answers[currentQuestion] = parseInt(selected.value);
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    });
+
+    initializeProgress();
+    renderQuestion();
+  </script>
+</body>
+</html>
